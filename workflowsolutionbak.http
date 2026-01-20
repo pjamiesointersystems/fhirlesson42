@@ -1,0 +1,763 @@
+// Execute these preparatory steps first 
+// Check to make sure we are connected to FHIR server
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/metadata
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+// Get all ActivityDefinitions, and delete those not in our Lab Exercise,
+// which for our exercise includes: "Collect blood specimen", "Measure the sodium from a blood sample",
+// "Measure the potasium from a blood sample",  "Measure the glucose from a blood sample",
+// You should have exactly four activity definitions, delete them with
+// template below
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition
+Authorization: Basic _System:ISCDEMO
+content-type: application/fhir+json
+Accept: */*
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+DELETE http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition/{id}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+// Get all PlateyDefinitions, and delete those not in our Lab Exercise,
+// which for our exercise includes only one: "Basic Metabolic Panel – Lab Workflow",
+//delete them with  template below
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/PlanDefinition
+Authorization: Basic _System:ISCDEMO
+content-type: application/fhir+json
+Accept: */*
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+// Remove any prior plan definitions, we will add them back prior to the lab exercise
+DELETE http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/PlanDefinition/{id}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+// If not present, Add Activity Definition for Specimen Collection
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "ActivityDefinition",
+  "id": "specimen-collection",
+  "url": "http://iscfhir.com/fhir/ActivityDefinition/specimen-collection",
+  "status": "active",
+  "kind": "Task",
+  "code": {
+    "text": "Collect blood specimen"
+  },
+  "description": "Venous blood specimen collection for laboratory testing"
+}
+###
+
+// If not present, Add ActivityDefinition for Measuring Serum Sodium
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "ActivityDefinition",
+  "id": "measure-sodium",
+  "url": "http://iscfhir.com/fhir/ActivityDefinition/measure-sodium",
+  "status": "active",
+  "kind": "Task",
+  "code": {
+    "text": "Measure the sodium from a blood sample"
+  },
+  "description": "Venous blood sodium performed in the lab."
+}
+
+###
+// If not present, Add ActivityDefinition for Measuring Serum Potassium
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "ActivityDefinition",
+  "id": "measure-potassium",
+  "url": "http://iscfhir.com/fhir/ActivityDefinition/measure-potassium",
+  "status": "active",
+  "kind": "Task",
+  "code": {
+    "text": "Measure the potasium from a blood sample"
+  },
+  "description": "Venous blood potassium performed in the lab."
+}
+
+###
+###
+// If not present, Add ActivityDefinition for Measuring Serum Glucose
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "ActivityDefinition",
+  "id": "measure-glucose",
+  "url": "http://iscfhir.com/fhir/ActivityDefinition/measure-glucose",
+  "status": "active",
+  "kind": "Task",
+  "code": {
+    "text": "Measure the glucose from a blood sample"
+  },
+  "description": "Venous blood glucose performed in the lab."
+}
+
+//if There are any existing ServiceRequest delete them, tehy are added
+//through the servicerequest.ipynb notebook
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ServiceRequest/
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+//if There are any existing ServiceRequest delete them, tehy are added
+//through the servicerequest.ipynb notebook
+
+DELETE http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ServiceRequest/70974
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+###
+DELETE http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition/70980
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+###
+
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/PlanDefinition
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+###
+
+PUT http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/PlanDefinition/70979
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "PlanDefinition",
+  "id" : "70979",
+  "status": "active",
+  "title": "Basic Metabolic Panel – Lab Workflow",
+  "name": "BMP",
+  "description": "Defines the standard laboratory workflow for a BMP order",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/plan-definition-type",
+        "code": "clinical-protocol"
+      }
+    ]
+  },
+   "subjectCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/resource-types",
+        "code": "ServiceRequest"
+      }
+    ]
+  },
+  "topic": [
+  {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "24320-4",
+        "display": "Basic metabolic panel"
+      }
+    ]
+    }
+   ],
+  "action": [
+    {
+      "title": "Collect blood specimen",
+      "definitionCanonical": "http://iscfhir.com/fhir/ActivityDefinition/specimen-collection"
+    },
+    {
+      "title": "Measure Sodium",
+      "definitionCanonical": "http://iscfhir.com/fhir/ActivityDefinition/measure-sodium"
+    },
+    {
+      "title": "Measure Potassium",
+      "definitionCanonical": "http://iscfhir.com/fhir/ActivityDefinition/measure-potassium"
+    },
+    {
+      "title": "Measure Glucose",
+      "definitionCanonical": "http://iscfhir.com/fhir/ActivityDefinition/measure-glucose"
+    }
+  ]
+}
+###
+
+
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/PlanDefinition?name=BMP
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+###
+//check for all Task definitions and delete them
+
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+//check for all Task definitions and delete them
+//tasks with id 70981,70982,70983,70984
+DELETE http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/70984
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/70981
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/70981
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "accepted"
+  }
+]
+
+###
+
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/70981
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "completed"
+  }
+]
+
+###
+
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Specimen
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "Specimen",
+  "status": "available",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v2-0487",
+        "code": "BLD",
+        "display": "Whole blood"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/1"
+  },
+  "collection": {
+    "collectedDateTime": "2025-12-23T14:10:00Z"
+  },
+  "request": [
+    {
+      "reference": "ServiceRequest/70974"
+    }
+  ]
+}
+
+
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Specimen
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/70981
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "completed"
+  }
+]
+
+###
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/70981
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "completed"
+  },
+  {
+    "op": "add",
+    "path": "/output",
+    "value": [{
+      "type": {
+        "text": "Collected specimen"
+      },
+      "valueReference": {
+        "reference": "Specimen/70985"
+      }
+    }
+  ]
+  }
+]
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ServiceRequest
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/70982
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "accepted"
+  }
+]
+
+###
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "Observation",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "laboratory",
+          "display": "Laboratory"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "2951-2",
+        "display": "Sodium [Moles/volume] in Serum or Plasma"
+      }
+    ],
+    "text": "Serum sodium"
+  },
+  "subject": {
+    "reference": "Patient/1"
+  },
+  "specimen": {
+    "reference": "Specimen/70985"
+  },
+  "basedOn": [
+    {
+      "reference": "ServiceRequest/70974"
+    }
+  ],
+  "effectiveDateTime": "2025-12-23T15:10:00Z",
+  "valueQuantity": {
+    "value": 140,
+    "unit": "mmol/L",
+    "system": "http://unitsofmeasure.org",
+    "code": "mmol/L"
+  }
+}
+
+###
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/70982
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "completed"
+  },
+  {
+    "op": "add",
+    "path": "/output",
+    "value": [{
+      "type": {
+        "text": "Sodium measurement result"
+      },
+      "valueReference": {
+        "reference": "Observation/70986"
+      }
+    }
+  ]
+  }
+]
+
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation?subject=Patient/1
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/70983
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "accepted"
+  }
+]
+###
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "Observation",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "laboratory",
+          "display": "Laboratory"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "2823-3",
+        "display": "Potassium [Moles/volume] in Serum or Plasma"
+      }
+    ],
+    "text": "Serum potassium"
+  },
+  "subject": {
+    "reference": "Patient/1"
+  },
+  "specimen": {
+    "reference": "Specimen/70985"
+  },
+  "basedOn": [
+    {
+      "reference": "ServiceRequest/70974"
+    }
+  ],
+  "effectiveDateTime": "2025-12-23T15:10:00Z",
+  "valueQuantity": {
+    "value": 4.2,
+    "unit": "mmol/L",
+    "system": "http://unitsofmeasure.org",
+    "code": "mmol/L"
+  }
+}
+
+###
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/70983
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "completed"
+  },
+  {
+    "op": "add",
+    "path": "/output",
+    "value": [{
+      "type": {
+        "text": "Potassium measurement result"
+      },
+      "valueReference": {
+        "reference": "Observation/70987"
+      }
+    }
+  ]
+  }
+]
+###
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/70984
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "accepted"
+  }
+]
+###
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "Observation",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "laboratory",
+          "display": "Laboratory"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "2345-7",
+        "display": "Glucose [Moles/volume] in Serum or Plasma"
+      }
+    ],
+    "text": "Serum glucose"
+  },
+  "subject": {
+    "reference": "Patient/1"
+  },
+  "specimen": {
+    "reference": "Specimen/70985"
+  },
+  "basedOn": [
+    {
+      "reference": "ServiceRequest/70974"
+    }
+  ],
+  "effectiveDateTime": "2025-12-23T15:10:00Z",
+  "valueQuantity": {
+    "value": 5.1,
+    "unit": "mmol/L",
+    "system": "http://unitsofmeasure.org",
+    "code": "mmol/L"
+  }
+}
+###
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/70984
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "completed"
+  },
+  {
+    "op": "add",
+    "path": "/output",
+    "value": [{
+      "type": {
+        "text": "Blood Glucose measurement result"
+      },
+      "valueReference": {
+        "reference": "Observation/70988"
+      }
+    }
+  ]
+  }
+]
+###
+###
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/DiagnosticReport
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "DiagnosticReport",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+          "code": "LAB",
+          "display": "Laboratory"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "24323-8",
+        "display": "Basic metabolic panel"
+      }
+    ],
+    "text": "Basic Metabolic Panel"
+  },
+  "subject": {
+    "reference": "Patient/1"
+  },
+  "basedOn": [
+    {
+      "reference": "ServiceRequest/70974"
+    }
+  ],
+  "effectiveDateTime": "2025-12-23T15:25:00Z",
+  "issued": "2025-12-23T15:26:00Z",
+  "result": [
+    {
+      "reference": "Observation/70986"
+    },
+    {
+      "reference": "Observation/70987"
+    },
+    {
+      "reference": "Observation/70988"
+    }
+  ]
+}
+
+###
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ServiceRequest/70974
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "completed"
+  }
+]
+###

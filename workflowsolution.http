@@ -1,0 +1,872 @@
+///////////////////////////////////////////////////////////////////////////
+// FHIR LAB WORKFLOW — STUDENT ASSIGNMENT FILE (workflow.http)
+//
+// GOAL:
+// You will execute a Basic Metabolic Panel (BMP) workflow using FHIR.
+// You will NOT define the workflow — you will EXECUTE it.
+//
+// IMPORTANT:
+// • Follow the Lab Operations Board at all times
+// • Do NOT skip steps
+// • Use workflowsolution.http ONLY if you get stuck
+///////////////////////////////////////////////////////////////////////////
+
+// Execute these preparatory steps first 
+///////////////////////////////////////////////////////////////////////////
+// STEP 0 — VERIFY FHIR SERVER CONNECTIVITY
+//
+// Before doing anything else, confirm that:
+// • The FHIR server is running
+// • You are authenticated
+// • The server supports R4
+//
+// EXPECTED RESULT:
+// • HTTP 200
+// • A CapabilityStatement is returned
+///////////////////////////////////////////////////////////////////////////
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/metadata
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+///////////////////////////////////////////////////////////////////////////
+// STEP 1 — VERIFY ACTIVITY DEFINITIONS
+//
+// For this lab, ONLY the following ActivityDefinitions should exist:
+//
+// 1. Collect blood specimen
+// 2. Measure the sodium from a blood sample
+// 3. Measure the potassium from a blood sample
+// 4. Measure the glucose from a blood sample
+//
+// ACTION:
+// • Execute the GET below
+// • Confirm that EXACTLY FOUR ActivityDefinitions exist
+//
+// IF MORE THAN FOUR EXIST:
+// • Delete the extra ones using DELETE /ActivityDefinition/{id}
+// • DO NOT delete by query (FHIR does not allow that)
+//
+// NOTE:
+// • ActivityDefinitions are READ-ONLY for students
+// • You are only cleaning up the environment
+///////////////////////////////////////////////////////////////////////////
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition
+Authorization: Basic _System:ISCDEMO
+content-type: application/fhir+json
+Accept: */*
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+// This is a template for deleting unwanted ActivityDefintions by ResourceId
+DELETE http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition/{id}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+// Get all PlanDefinitions, and delete those not in our Lab Exercise,
+// which for our exercise includes only one: "Basic Metabolic Panel – Lab Workflow",
+//delete them with  template below
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/PlanDefinition
+Authorization: Basic _System:ISCDEMO
+content-type: application/fhir+json
+Accept: */*
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+// Remove any prior plan definitions, we will add them back prior to the lab exercise, similar
+// to the template for removing ActivityDefinitions by Resource id
+DELETE http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/PlanDefinition/70990
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+// If not present, Add Activity Definition for Specimen Collection
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "ActivityDefinition",
+  "id": "specimen-collection",
+  "url": "http://iscfhir.com/fhir/ActivityDefinition/specimen-collection",
+  "status": "active",
+  "kind": "Task",
+  "code": {
+    "text": "Collect blood specimen"
+  },
+  "description": "Venous blood specimen collection for laboratory testing"
+}
+###
+
+// If not present, Add ActivityDefinition for Measuring Serum Sodium
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "ActivityDefinition",
+  "id": "measure-sodium",
+  "url": "http://iscfhir.com/fhir/ActivityDefinition/measure-sodium",
+  "status": "active",
+  "kind": "Task",
+  "code": {
+    "text": "Measure the sodium from a blood sample"
+  },
+  "description": "Venous blood sodium performed in the lab."
+}
+
+###
+// If not present, Add ActivityDefinition for Measuring Serum Potassium
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "ActivityDefinition",
+  "id": "measure-potassium",
+  "url": "http://iscfhir.com/fhir/ActivityDefinition/measure-potassium",
+  "status": "active",
+  "kind": "Task",
+  "code": {
+    "text": "Measure the potasium from a blood sample"
+  },
+  "description": "Venous blood potassium performed in the lab."
+}
+
+###
+###
+// If not present, Add ActivityDefinition for Measuring Serum Glucose
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ActivityDefinition
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "ActivityDefinition",
+  "id": "measure-glucose",
+  "url": "http://iscfhir.com/fhir/ActivityDefinition/measure-glucose",
+  "status": "active",
+  "kind": "Task",
+  "code": {
+    "text": "Measure the glucose from a blood sample"
+  },
+  "description": "Venous blood glucose performed in the lab."
+}
+
+// if There are any existing ServiceRequest delete them, they are added
+// through the servicerequest.ipynb notebook
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ServiceRequest/
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+// Here is a template for removing existing ServiceRequest delete them using the Resource Id.
+
+DELETE http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ServiceRequest/{id}}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+
+// Here is the plan definition for the lab assignment, add it to the FHIR repository
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/PlanDefinition
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "PlanDefinition",
+  "status": "active",
+  "title": "Basic Metabolic Panel – Lab Workflow",
+  "name": "BMP",
+  "description": "Defines the standard laboratory workflow for a BMP order",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/plan-definition-type",
+        "code": "clinical-protocol"
+      }
+    ]
+  },
+   "subjectCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/resource-types",
+        "code": "ServiceRequest"
+      }
+    ]
+  },
+  "topic": [
+  {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "24320-4",
+        "display": "Basic metabolic panel"
+      }
+    ]
+    }
+   ],
+  "action": [
+    {
+      "title": "Collect blood specimen",
+      "definitionCanonical": "http://iscfhir.com/fhir/ActivityDefinition/specimen-collection"
+    },
+    {
+      "title": "Measure Sodium",
+      "definitionCanonical": "http://iscfhir.com/fhir/ActivityDefinition/measure-sodium"
+    },
+    {
+      "title": "Measure Potassium",
+      "definitionCanonical": "http://iscfhir.com/fhir/ActivityDefinition/measure-potassium"
+    },
+    {
+      "title": "Measure Glucose",
+      "definitionCanonical": "http://iscfhir.com/fhir/ActivityDefinition/measure-glucose"
+    }
+  ]
+}
+###
+
+// Check to make sure it was added
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/PlanDefinition?name=BMP
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+###
+//check for all Task definitions and delete them
+
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+//check for all Task definitions and delete them
+
+DELETE http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/{id}}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+
+// this is a template for changing a task status, replace the value with accepted, completed as needed
+// the first step is to mark the task as accepted
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/{id}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "accepted"
+  }
+]
+
+###
+
+
+###
+///////////////////////////////////////////////////////////////////////////
+// STEP 3 — EXECUTE TASK: COLLECT BLOOD SPECIMEN
+//
+// Locate the Task named "Collect blood specimen" on the board.
+//
+// EXPECTED INITIAL STATUS:
+// • requested
+//
+// ACTIONS YOU MUST PERFORM (IN ORDER):
+// 1. PATCH the Task to status = accepted
+// 2. POST a Specimen resource
+// 3. PATCH the Task to status = completed
+// 4. Add Task.output → Specimen
+//
+// IMPORTANT:
+// • Creating the Specimen fulfills the Task
+// • The Task does NOT complete itself automatically
+//
+// IF YOU GET STUCK:
+// • See workflowsolution.http
+///////////////////////////////////////////////////////////////////////////
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Specimen
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "Specimen",
+  "status": "available",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v2-0487",
+        "code": "BLD",
+        "display": "Whole blood"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/1"
+  },
+  "collection": {
+    "collectedDateTime": "2025-12-23T14:10:00Z"
+  },
+  "request": [
+    {
+      "reference": "ServiceRequest/70974"
+    }
+  ]
+}
+
+
+
+###
+
+// Check to see if Specimen was created
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Specimen
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+// after the specimen is created, mark the task as completed using the id from the task,
+// also add the output to reference the specimen created above`
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/{id)}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "completed"
+  },
+  {
+    "op": "add",
+    "path": "/output",
+    "value": [{
+      "type": {
+        "text": "Collected specimen"
+      },
+      "valueReference": {
+        "reference": "Specimen/70985"
+      }
+    }
+  ]
+  }
+]
+
+###
+//let's verify the Service Request is still present
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ServiceRequest
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+//move on to the next task, marking it as accepted
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/{id}}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "accepted"
+  }
+]
+
+///////////////////////////////////////////////////////////////////////////
+// STEP 4 — EXECUTE TASK: MEASURE SODIUM
+//
+// Locate the Task named "Measure Sodium".
+//
+// EXPECTED INITIAL STATUS:
+// • requested
+//
+// ACTIONS YOU MUST PERFORM (IN ORDER):
+// 1. PATCH the Task to status = accepted
+// 2. POST a Sodium Observation (LOINC 2951-2)
+// 3. Reference:
+//    • Patient
+//    • Specimen
+//    • ServiceRequest
+// 4. PATCH the Task to status = completed
+// 5. Add Task.output → Observation
+//
+// IMPORTANT:
+// • Each analyzer Task produces exactly ONE Observation
+// • Observations are clinical data — Tasks are workflow state
+///////////////////////////////////////////////////////////////////////////
+
+
+###
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "Observation",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "laboratory",
+          "display": "Laboratory"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "2951-2",
+        "display": "Sodium [Moles/volume] in Serum or Plasma"
+      }
+    ],
+    "text": "Serum sodium"
+  },
+  "subject": {
+    "reference": "Patient/1"
+  },
+  "specimen": {
+    "reference": "Specimen/70985"
+  },
+  "basedOn": [
+    {
+      "reference": "ServiceRequest/70974"
+    }
+  ],
+  "effectiveDateTime": "2025-12-23T15:10:00Z",
+  "valueQuantity": {
+    "value": 140,
+    "unit": "mmol/L",
+    "system": "http://unitsofmeasure.org",
+    "code": "mmol/L"
+  }
+}
+ 
+  
+
+###
+//mark the task as completed and add output to reference the observation created above
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/{id}}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "completed"
+  },
+  {
+    "op": "add",
+    "path": "/output",
+    "value": [{
+      "type": {
+        "text": "Sodium measurement result"
+      },
+      "valueReference": {
+        "reference": "Observation/70986"
+      }
+    }
+  ]
+  }
+]
+
+
+###
+//verify the observation created
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation?subject=Patient/1
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+//move on to the next task, marking it as accepted
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/{id}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+///////////////////////////////////////////////////////////////////////////
+// STEP 5 — EXECUTE TASK: MEASURE POTASSIUM
+//
+// Repeat the SAME pattern as Sodium.
+//
+// EXPECTED:
+// • One Observation (LOINC 2823-3)
+// • Same Specimen
+// • Same ServiceRequest
+//
+// ACTIONS:
+// 1. PATCH Task → accepted
+// 2. POST Potassium Observation
+// 3. PATCH Task → completed + output
+///////////////////////////////////////////////////////////////////////////
+###
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "Observation",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "laboratory",
+          "display": "Laboratory"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "2823-3",
+        "display": "Potassium [Moles/volume] in Serum or Plasma"
+      }
+    ],
+    "text": "Serum potassium"
+  },
+  "subject": {
+    "reference": "Patient/1"
+  },
+  "specimen": {
+    "reference": "Specimen/70985"
+  },
+  "basedOn": [
+    {
+      "reference": "ServiceRequest/70974"
+    }
+  ],
+  "effectiveDateTime": "2025-12-23T15:10:00Z",
+  "valueQuantity": {
+    "value": 4.2,
+    "unit": "mmol/L",
+    "system": "http://unitsofmeasure.org",
+    "code": "mmol/L"
+  }
+}
+
+###
+//mark the task as completed and add output to reference the observation created above
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/{id}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "completed"
+  },
+  {
+    "op": "add",
+    "path": "/output",
+    "value": [{
+      "type": {
+        "text": "Potassium measurement result"
+      },
+      "valueReference": {
+        "reference": "Observation/70987"
+      }
+    }
+  ]
+  }
+]
+
+###
+//do the same for glucose, marking the task as accepted
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/{id}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "accepted"
+  }
+]
+///////////////////////////////////////////////////////////////////////////
+// STEP 6 — EXECUTE TASK: MEASURE GLUCOSE
+//
+// Repeat the SAME pattern again.
+//
+// EXPECTED:
+// • One Observation (LOINC 2345-7)
+// • Same Specimen
+// • Same ServiceRequest
+//
+// ACTIONS:
+// 1. PATCH Task → accepted
+// 2. POST Glucose Observation
+// 3. PATCH Task → completed + output
+///////////////////////////////////////////////////////////////////////////
+###
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "Observation",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "laboratory",
+          "display": "Laboratory"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "2345-7",
+        "display": "Glucose [Moles/volume] in Serum or Plasma"
+      }
+    ],
+    "text": "Serum glucose"
+  },
+  "subject": {
+    "reference": "Patient/1"
+  },
+  "specimen": {
+    "reference": "Specimen/70985"
+  },
+  "basedOn": [
+    {
+      "reference": "ServiceRequest/70974"
+    }
+  ],
+  "effectiveDateTime": "2025-12-23T15:10:00Z",
+  "valueQuantity": {
+    "value": 5.1,
+    "unit": "mmol/L",
+    "system": "http://unitsofmeasure.org",
+    "code": "mmol/L"
+  }
+}
+###
+//mark the task as completed and add output to reference the observation created above
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Task/{id}}
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "completed"
+  },
+  {
+    "op": "add",
+    "path": "/output",
+    "value": [{
+      "type": {
+        "text": "Blood Glucose measurement result"
+      },
+      "valueReference": {
+        "reference": "Observation/70988"
+      }
+    }
+  ]
+  }
+]
+
+///////////////////////////////////////////////////////////////////////////
+// STEP 7 — ASSEMBLE THE DIAGNOSTIC REPORT
+//
+// Once ALL measurement Tasks are completed:
+//
+// ACTION:
+// • POST a DiagnosticReport for the BMP
+//
+// REQUIREMENTS:
+// • Code = BMP (LOINC 24323-8)
+// • Subject = Patient
+// • basedOn = ServiceRequest/70974
+// • result[] = ALL three Observations
+//
+// IMPORTANT:
+// • DiagnosticReport summarizes Observations
+// • It does NOT duplicate result values
+///////////////////////////////////////////////////////////////////////////
+###
+POST http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/DiagnosticReport
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+{
+  "resourceType": "DiagnosticReport",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+          "code": "LAB",
+          "display": "Laboratory"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "24323-8",
+        "display": "Basic metabolic panel"
+      }
+    ],
+    "text": "Basic Metabolic Panel"
+  },
+  "subject": {
+    "reference": "Patient/1"
+  },
+  "basedOn": [
+    {
+      "reference": "ServiceRequest/70974"
+    }
+  ],
+  "effectiveDateTime": "2025-12-23T15:25:00Z",
+  "issued": "2025-12-23T15:26:00Z",
+  "result": [
+    {
+      "reference": "Observation/70986"
+    },
+    {
+      "reference": "Observation/70987"
+    },
+    {
+      "reference": "Observation/70988"
+    }
+  ]
+}
+
+
+///////////////////////////////////////////////////////////////////////////
+// STEP 8 — COMPLETE THE SERVICE REQUEST
+//
+// This is the FINAL workflow step.
+//
+// ACTION:
+// • PATCH ServiceRequest/70974
+// • Change status → completed
+//
+// IMPORTANT RULES:
+// • Do NOT add output to ServiceRequest
+// • Results already reference the order via basedOn
+//
+// WHEN THIS IS DONE:
+// • The entire BMP workflow is complete
+// • The Lab Operations Board should show no pending Tasks
+///////////////////////////////////////////////////////////////////////////
+###
+PATCH http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/ServiceRequest/70974
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/json-patch+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+[
+  {
+    "op": "replace",
+    "path": "/status",
+    "value": "completed"
+  }
+]
+###

@@ -1,0 +1,86 @@
+There are three MedicationStatements in this file
+
+{
+    "resource": {
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "617314",
+              "display": "Metformin 500 MG Oral Tablet",
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/7"
+        },
+        "dateAsserted": "2022-09-01T14:10:29-05:00",
+        "informationSource": {
+          "reference": "Patient/7"
+        },
+        "dosage": [
+          {
+            "text": "Take one tablet twice daily with meals."
+          }
+        ]
+      }
+}
+
+{
+    "resource": {
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "307696",
+              "display": "acetaminophen 80 MG Chewable Tablet",
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/7"
+        },
+        "dateAsserted": "2022-09-01T15:10:29-05:00",
+        "informationSource": {
+          "reference": "Patient/7"
+        },
+        "dosage": [
+          {
+            "text": "Take one tablet by mouth once daily, with or without food."
+          }
+        ]
+      }
+}
+
+ {
+     "resource": {
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "895994",
+              "display": "120 ACTUAT Fluticasone propionate 0.044 MG/ACTUAT Metered Dose Inhaler"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/7"
+        },
+        "dateAsserted": "2022-09-01T15:10:29-05:00",
+        "informationSource": {
+          "reference": "Patient/7"
+        },
+        "dosage": [
+          {
+            "text": "Take as needed."
+          }
+        ]
+      }
+}
+

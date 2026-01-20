@@ -1,0 +1,438 @@
+//-----------------------------------------------------------------------------
+//FHIR Medications & Workflows Lab
+//-----------------------------------------------------------------------------
+//This HTTP file is intended to be used with the VS Code REST Client extension
+//(or similar tools). Each request demonstrates a core FHIR interaction used
+//in medication-related workflows.
+
+
+//-----------------------------------------------------------------------------
+//This request retrieves the server's CapabilityStatement.
+//Purpose in the lab:
+// - Verify the FHIR server is reachable
+// - Confirm the FHIR version (R4)
+// - Inspect which resources and operations are supported
+// This is often the very first request you send to any FHIR server.
+
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/metadata
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+Content-Type: application/fhir+json
+Accept-Encoding: gzip, deflate, br 
+Prefer: return=representation
+
+###
+//2. Search for MedicationRequest resources for a specific patient
+//-----------------------------------------------------------------------------
+//This request searches for all MedicationRequest resources associated
+//with Patient/7.
+//Purpose in the lab:
+// - Identify medications that have been ordered or prescribed
+// - Serve as the "intent" side of the medication workflow
+// - Provide data for comparison with MedicationStatement
+//
+//Teaching note:
+//MedicationRequest represents clinician intent (what was prescribed),
+//not necessarily what the patient actually took.
+
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationRequest?patient=Patient/7
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+//Search for MedicationStatement for the same patient
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationStatement?subject=Patient/7
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+###
+
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationRequest?patient=Patient/7
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationRequest?patient=Patient/16&status=active
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationRequest?patient=Patient/16&intent=order&authoredon=ge2019-03-06&authoredon=le2025-02-28
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationRequest?patient=Patient/16&intent=order&authoredon=ge2020-03-08&authoredon=le2025-02-28
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationRequest?code=http://www.nlm.nih.gov/research/umls/rxnorm|860975&status=active
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationRequest?code=http://www.nlm.nih.gov/research/umls/rxnorm|860975&status=stopped
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Encounter
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationRequest?encounter=Encounter/103&_sort=-authoredon
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationRequest?patient=Patient/7&_include=MedicationRequest:patient&_include=MedicationRequest:medication
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationRequest?patient=Patient/7&_include=MedicationRequest:*
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationStatement
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/MedicationAdministration
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4//MedicationAdministration?patient=Patient/16&status=completed&effective-time=ge2020-03-06T19:44:11-05:00&effective-time=le2020-03-07T19:44:11-05:00
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4//MedicationAdministration?patient=Patient/16&_include=MedicationAdministration:patient&_include=MedicationAdministration:request
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Medication
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Patient?identifier=http://hl7.org/fhir/sid/us-ssn|999-63-9154
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Patient?gender=female
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Organization
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Organization?name=NASHOBA%20VALLEY%20MEDICAL%20CENTER
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Patient?language=en
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation?subject=Patient/2
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation?code=http://loinc.org|85354-9
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation?code=http://loinc.org|85354-9&date=ge2020-01-01
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Encounter?_include=Encounter.patient
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+// In the case of Encounter, the patient field is a reference to the Patient resource, but some FHIR implementations require the full reference path.
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Encounter?_include=Encounter:patient
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+//Some servers enforce this resource type modifier (:) for proper inclusion.
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Encounter?patient=Patient/2&_include=Encounter:participant
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Encounter?patient=Patient/2&_include=*
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Encounter?patient=Patient/2&_include=Encounter:patient&_include=Encounter:participant&_include=Encounter:service-provider&_include=Encounter:diagnosis
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Encounter?patient.name=Mann
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation?subject:Patient.birthdate=ge2000-01-01
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Patient?_has:Condition:patient:code=http://snomed.info/sct|195967001
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+//type 2 diabetes
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Condition?code=http://snomed.info/sct|195967001
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Practitioner?_has:Encounter:participant:status=in-progress
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+//practitioners linked to in progress encounters
+###
+
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Encounter?status=in-progress
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Encounter?class=AMB&_summary=count
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Patient?name=Smith&_summary=count
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Observation?code=http://loinc.org|85354-9&_summary=count
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+//blood pressure observations exist in the system
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Procedure?date=ge2000-01-01&date=le2005-01-01
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Patient?name:exact=Doe
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Patient?name=John%20A.%20Doe
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Patient?name:contains=Doe
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Patient?name:startswith=John%20A.
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/Patient?_id=2&_revinclude=Observation:subject
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+GET http://127.0.0.1:8080/csp/healthshare/demo/fhir/r4/
+Authorization: Basic _System:ISCDEMO
+Accept: */*
+content-type: application/fhir+json
+Accept-Encoding: gzip, deflate, br
+Prefer: return=representation
+###
+
